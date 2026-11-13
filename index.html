@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLOODER STARS</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080b14;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  max-width: 480px;
+  margin: auto;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+header {
+  background: linear-gradient(135deg,#172554,#312e81);
+  padding: 24px;
+  border-radius: 20px;
+  margin-bottom: 25px;
+}
+header h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+header p {
+  color: #cbd5e1;
+}
+
+main h2 {
+  font-size: 20px;
+}
+
+#products {
+  background: #151b2b;
+  border: 1px solid #29344b;
+  padding: 20px;
+  border-radius: 16px;
+  color: #aab5ca;
+}
+
+nav {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 30px);
+  max-width: 450px;
+  display: flex;
+  justify-content: space-around;
+  background: #171e30;
+  padding: 15px 5px;
+  border-radius: 18px;
+}
+
+nav button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<header>
+<h2>FLOODER STARS ⭐</h2>
+<p>Welcome to our store</p>
+</header>
+
+<main>
+<h2>Our Products</h2>
+
+<div id="products">
+Loading products...
+</div>
+</main>
+<section id="profile" style="display:none">
+<h2>My Profile</h2>
+
+<img id="userPhoto" src="" style="width:90px;height:90px;border-radius:50%;display:none;">
+
+<h3 id="userName">Telegram User</h3>
+<p id="userId">Account ID: Loading...</p>
+</section>
+<section id="orders" style="display:none">
+  <h2>My Orders</h>
+  <p>You have no orders yet.</p>
+</section>
+<nav>
+<button onclick="showHome()">Home</button>
+<button onclick="showOrders()">Orders</button>
+<button onclick="showProfile()">Profile</button>
+<button onclick="showSupport()">Support</button>
+</nav>
+<section id="support" style="display:none">
+  <h2>Customer Support</h2>
+  <p>Need help? Contact our support team.</p>
+  <a href="https://t.me/YOUR_USERNAME" target="_blank">
+    <button>Contact Support</button>
+  </a>
+</section>
+</div>
+<script>
+async function loadProducts() {
+  const container = document.getElementById("products");
+
+  try {
+    const response = await fetch("/api/products");
+    if (!response.ok) throw new Error("Failed to load");
+
+    const products = await response.json();
+
+    container.innerHTML = "";
+
+    products.forEach(product => {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "background:#151b2b;padding:18px;margin:12px 0;border-radius:15px;border:1px solid #29344b";
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description;
+
+      const price = document.createElement("p");
+      price.textContent = product.price + " ⭐";
+
+      card.append(name, description, price);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    container.textContent = "Could not load products.";
+  }
+}
+
+loadProducts();
+
+function showOrders() {
+  document.querySelector("main").style.display = "none";
+  document.getElementById("orders").style.display = "block";
+  document.getElementById("profile").style.display = "none";
+  document.getElementById("support").style.display = "none";
+}
+
+function showHome() {
+  document.querySelector("main").style.display = "block";
+  document.getElementById("orders").style.display = "none";
+  document.getElementById("profile").style.display = "none";
+  document.getElementById("support").style.display = "none";
+}
+
+function showProfile() {
+  document.querySelector("main").style.display = "none";
+  document.getElementById("orders").style.display = "none";
+  document.getElementById("profile").style.display = "block";
+  document.getElementById("support").style.display = "none";
+}
+function showSupport() {
+  document.querySelector("main").style.display = "none";
+  document.getElementById("orders").style.display = "none";
+  document.getElementById("profile").style.display = "none";
+  document.getElementById("support").style.display = "block";
+}
+const tg = window.Telegram.WebApp;
+tg.ready();
+
+const user = tg.initDataUnsafe?.user;
+
+if (user) {
+  document.getElementById("userName").textContent =
+    [user.first_name, user.last_name].filter(Boolean).join(" ");
+
+  document.getElementById("userId").textContent =
+    "Account ID: " + user.id;
+
+  if (user.photo_url) {
+    const photo = document.getElementById("userPhoto");
+    photo.src = user.photo_url;
+    photo.style.display = "block";
+  }
+}
+</script>
+</body>
+</html>

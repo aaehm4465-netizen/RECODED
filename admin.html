@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLOODER STARS ADMIN</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #090d18;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 22px;
+  background: #111827;
+  border-bottom: 1px solid #29344b;
+}
+
+header h2 {
+  margin: 0;
+  color: #a78bfa;
+}
+
+header p {
+  color: #94a3b8;
+  margin-bottom: 0;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+aside {
+  width: 210px;
+  background: #111827;
+  padding: 18px;
+}
+
+aside button {
+  width: 100%;
+  padding: 13px;
+  margin: 5px 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: white;
+  text-align: left;
+  font-size: 14px;
+}
+
+aside button:hover {
+  background: #29344b;
+}
+
+main {
+  flex: 1;
+  padding: 25px;
+  min-width: 0;
+}
+
+.panel {
+  background: #151b2b;
+  padding: 20px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  border: 1px solid #29344b;
+}
+
+.stat {
+  color: #a78bfa;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  background: #090d18;
+  border: 1px solid #29344b;
+  color: white;
+  border-radius: 8px;
+}
+
+.action {
+  background: #7c3aed;
+  color: white;
+  border: 0;
+  padding: 12px 18px;
+  border-radius: 8px;
+}
+
+@media(max-width:650px) {
+  .layout {
+    display: block;
+  }
+  aside {
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+  }
+  aside button {
+    min-width: 115px;
+    text-align: center;
+  }
+  main {
+    padding: 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>FLOODER STARS ⭐</h2>
+  <p>ADMIN CONTROL PANEL</p>
+</header>
+
+<div class="layout">
+
+<aside>
+  <button onclick="showPage('dashboard')">Dashboard</button>
+  <button onclick="showPage('products')">Products</button>
+  <button onclick="showPage('orders')">Orders</button>
+  <button onclick="showPage('images')">Media & Images</button>
+  <button onclick="showPage('design')">Website Design</button>
+  <button onclick="showPage('server')">Server Status</button>
+  <button onclick="showPage('settings')">Settings</button>
+</aside>
+
+<main>
+
+<section id="dashboard">
+  <h2>Dashboard</h2>
+  <div class="panel">
+    <p>Total Products</p>
+    <div class="stat" id="productCount">1</div>
+  </div>
+  <div class="panel">
+    <p>Store Status</p>
+    <div class="stat">ONLINE</div>
+  </div>
+  <div class="panel">
+    <h3>Welcome Admin</h3>
+    <p>Manage your FLOODER STARS store.</p>
+  </div>
+</section>
+
+<section id="products" style="display:none">
+  <h2>Products Management</h2>
+  <div class="panel">
+    <input id="productName" placeholder="Product Name">
+    <input id="productPrice" type="number" placeholder="Price in Stars">
+    <input id="productDescription" placeholder="Description">
+    <button class="action" onclick="addProduct()">Add Product</button>
+  </div>
+  <div class="panel">
+    <h3>Product List</h3>
+    <div id="productList">Brawl Stars Assistant - 500 ⭐</div>
+  </div>
+</section>
+
+<section id="orders" style="display:none">
+  <h2>Orders</h2>
+  <div class="panel">No orders available yet.</div>
+</section>
+
+<section id="images" style="display:none">
+  <h2>Media & Images</h2>
+  <div class="panel">
+    <input type="file" accept="image/*">
+    <p>Image upload will be connected later.</p>
+  </div>
+</section>
+
+<section id="design" style="display:none">
+  <h2>Website Design</h2>
+  <div class="panel">
+    <label>Website Name</label>
+    <input placeholder="FLOODER STARS">
+    <label>Background Color</label>
+    <input type="color" value="#090d18">
+    <button class="action">Save Design</button>
+  </div>
+</section>
+
+  <section id="server" style="display:none">
+  <h2>Server Status</h2>
+  <div class="panel">
+    <p>Frontend: Netlify</p>
+    <p>Backend: <span id="backendStatus">Checking...</span></p>
+    <p>Database: <span id="databaseStatus">Checking...</span></p>
+    <p>Users: <span id="userCount">0</span></p>
+    <p>Products: <span id="serverProductCount">0</span></p>
+    <button type="button" onclick="loadServerStatus();">
+  Refresh Status
+</button>
+  </div>
+</section>
+
+<section id="settings" style="display:none">
+  <h2>Settings</h2>
+  <div class="panel">
+    <p>FLOODER STARS Admin Settings</p>
+    <p>Security and database configuration will be added later.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+function showPage(page) {
+  document.querySelectorAll("main section").forEach(section => {
+    section.style.display = "none";
+  });
+  document.getElementById(page).style.display = "block";
+}
+async function loadServerStatus() {
+  try {
+    const response = await fetch("/api/status");
+
+    if (!response.ok) {
+      throw new Error("Server connection failed");
+    }
+
+    const data = await response.json();
+
+    document.getElementById("backendStatus").textContent = data.status;
+    document.getElementById("databaseStatus").textContent = data.database;
+    document.getElementById("userCount").textContent = data.users;
+    document.getElementById("serverProductCount").textContent = data.products;
+
+  } catch (error) {
+    document.getElementById("backendStatus").textContent = "Offline";
+    document.getElementById("databaseStatus").textContent = "Unknown";
+    console.error(error);
+  }
+}
+
+async function addProduct() {
+  const name = document.getElementById("productName").value.trim();
+  const price = document.getElementById("productPrice").value;
+  const description = document.getElementById("productDescription").value.trim();
+
+  if (!name || !price || !description || Number(price) <= 0) {
+    alert("Please enter valid product details.");
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/products", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: name,
+        price: Number(price),
+        description: description,
+        duration_days: 30
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Failed to add product");
+    }
+
+    alert("Product added successfully!");
+
+    document.getElementById("productName").value = "";
+    document.getElementById("productPrice").value = "";
+    document.getElementById("productDescription").value = "";
+
+    loadProducts();
+
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
+}
+async function loadProducts() {
+  try {
+    const response = await fetch("/api/products");
+    if (!response.ok) throw new Error("Could not load products");
+
+    const products = await response.json();
+    const list = document.getElementById("productList");
+
+    list.innerHTML = "";
+
+    products.forEach(product => {
+      const item = document.createElement("div");
+
+      item.style.cssText =
+        "display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;margin:10px 0;background:#151b2b;border-radius:10px;";
+
+      const info = document.createElement("span");
+      info.textContent =
+        product.name + " - " + product.price + " ⭐";
+
+      const button = document.createElement("button");
+      button.textContent = "Delete";
+      button.style.cssText =
+        "background:#dc3545;color:white;border:0;padding:8px 12px;border-radius:7px;";
+
+      button.onclick = () => deleteProduct(product.id, product.name);
+
+      item.append(info, button);
+      list.appendChild(item);
+    });
+
+    document.getElementById("productCount").textContent =
+      products.length;
+
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+async function deleteProduct(id, name) {
+  if (!confirm("Delete " + name + "?")) return;
+
+  try {
+    const response = await fetch("/api/products/" + id, {
+      method: "DELETE"
+    });
+
+    if (!response.ok) throw new Error("Delete failed");
+
+    alert("Product deleted successfully!");
+    loadProducts();
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadProducts);
+</script>
+
+</body>
+</html>
+
